@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milo EDA</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;--ink:#162533;--muted:#4b6274;--line:#cfdae2;--bg:#f7fafd;--card:#fff;--accent:#164c70;--blue:#e3eff7}
+@media(prefers-color-scheme:dark){:root{--ink:#edf5fa;--muted:#b5c6d1;--line:#384957;--bg:#18232c;--card:#202e39;--accent:#23648d;--blue:#284452}}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:var(--bg);color:var(--ink);height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}header,form,.messages{min-width:0}
+.bar,.actions{display:flex;gap:8px;align-items:center}.bar{justify-content:space-between}.status{margin:3px 0 7px;color:var(--muted);overflow-wrap:anywhere}
+input,textarea,button{font:inherit;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 9px}
+input,textarea{width:100%;min-width:0}button{cursor:pointer;white-space:nowrap}button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--accent);color:white;border-color:var(--accent)}.messages{overflow:auto;border-top:1px solid var(--line);padding-top:9px}
+.msg{padding:8px 11px;margin:0 0 8px;border-radius:7px;background:var(--card);border:1px solid var(--line)}.mine{background:var(--blue)}.body{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 0}
+textarea{resize:vertical;min-height:52px;max-height:35vh;display:block;margin-bottom:7px}.actions label{flex:1;color:var(--muted)}.actions label input{width:auto}.empty{color:var(--muted);margin:0}
+.attachments{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 7px}.attachment{position:relative;width:72px;height:57px;border:1px solid var(--line);border-radius:6px;overflow:hidden}.attachment img{width:100%;height:100%;object-fit:cover}.attachment button{position:absolute;right:1px;top:1px;padding:0 5px;line-height:20px}.sent-picture{max-width:160px;max-height:120px;object-fit:contain;margin:6px 6px 0 0;border-radius:5px}.tool-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}.image-status{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.pairing-code{font:13px/1.5 Consolas,monospace;user-select:all;overflow-wrap:anywhere;margin:4px 0 0}.manual[hidden],.pairing-code[hidden]{display:none}
+.drawing-review{border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-bottom:7px;background:var(--card)}.drawing-list{margin:2px 0 6px;max-height:108px;overflow:auto;font:12px/1.5 Consolas,system-ui;white-space:pre-wrap;overflow-wrap:anywhere}.drawing-review .tool-row{margin:0}
+</style>
+<link rel="stylesheet" href="./review.css">
+</head>
+<body>
+<nav aria-label="工作模式"><b><i>M</i>Milo EDA</b><button id="designTab" aria-pressed="true">原理图与问答</button><button id="reviewTab" aria-pressed="false">PCB 审板</button></nav>
+<main id="design">
+<header>
+  <div class="bar"><strong>连接 Codex</strong><button id="reset" type="button">新对话</button></div>
+  <div id="status" class="status" role="status">请输入本机连接器显示的配对码。</div>
+  <div class="tool-row" id="pair-tools" hidden><button id="retry" type="button">重新连接</button><button id="reveal" type="button" disabled>显示配对码</button></div>
+  <p class="pairing-code" id="pairing-code" aria-label="当前配对码" hidden></p>
+  <div class="bar manual" id="manual"><input id="code" type="password" aria-label="配对码" placeholder="配对码" autocomplete="off"><button id="pair" type="button">连接</button></div>
+</header>
+<section class="messages" id="messages" role="log" aria-label="消息"><p class="empty">输入需求，点「生成原理图」预览器件与网络。确认后才写入图页。若要检查走线，请打开 PCB，切到「PCB 审板」。</p></section>
+<form id="chat">
+  <aside class="drawing-review" id="drawing-review" hidden>
+    <strong>原理图绘制方案</strong>
+    <div id="drawing-list" class="drawing-list"></div>
+    <div class="tool-row"><button id="apply-drawing" class="primary" type="button">应用到图页</button><button id="cancel-drawing" type="button">取消方案</button></div>
+  </aside>
+  <div id="attachments" class="attachments" aria-label="待发送图片" hidden></div>
+  <textarea id="prompt" aria-label="消息" placeholder="输入消息或粘贴图片" maxlength="8000" rows="2"></textarea>
+  <div class="tool-row"><button id="add-picture" type="button">添加图片</button><input id="image-picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden><span class="image-status" id="picture-status" role="status">每次最多 3 张，每张 5 MB</span></div>
+  <div class="actions"><label><input id="context" type="checkbox"> 附上当前图纸名称</label><button id="plan-drawing" disabled>生成原理图</button><button id="send" class="primary" disabled>发送</button></div>
+</form>
+</main>
+<main id="review" hidden>
+  <div class="bar"><strong id="boardTitle">检查当前 PCB</strong><button id="demo">示例板</button></div>
+  <p id="reviewStatus" role="status">读取当前板的直线、器件和过孔。只检查，不修改图纸。</p>
+  <div class="act"><button id="scan" class="primary">读取并检查</button><button id="drc" disabled>严格 DRC</button><button id="score" disabled>扩展评分</button></div>
+  <details id="guide">
+    <summary>设计流程　·　分阶段查看布局规范</summary>
+    <div class="act">
+      <select id="phase" aria-label="设计阶段"><option>0　准备</option><option>1　布局</option><option>2　回流</option><option>3　布线</option><option>4　交付</option></select>
+      <select id="topic" aria-label="专项规范">
+        <option value="ei_dfm_mech">结构与工艺</option><option value="motor_bms">电机与 BMS</option>
+        <option value="stackup_power">叠层与供电</option><option value="power_topologies">电源拓扑</option>
+        <option value="high_speed_digital">高速数字</option><option value="rf_wireless">射频与无线</option>
+        <option value="analog_sensor_audio">模拟与音频</option><option value="industrial_auto">工业与车载</option>
+        <option value="cli_workflow">工程检查</option>
+      </select>
+      <button id="readGuide">读取外部规范</button>
+    </div>
+    <p id="stepText"></p>
+    <pre id="guideText" hidden></pre>
+    <button id="stageAsk">把本阶段问题填入对话</button>
+    <p>可选来源为本地 staystrongluo-eng/lceda-layout-skill。请结合器件手册和实际工艺复核。填入后可先编辑再发送。</p>
+  </details>
+  <div id="result" hidden>
+    <div class="counts" id="counts"></div>
+    <div class="summary"><b id="drcStatus"></b><span id="scoreStatus"></span></div>
+    <div class="bar"><strong id="issuesTitle"></strong><select aria-label="筛选检查项" id="filter"></select></div>
+    <div id="issues"></div>
+    <div class="act"><button id="more" hidden>再显示 20 条</button><button id="report">导出 JSON</button><button id="explain">把摘要填入对话</button></div>
+  </div>
+  <details><summary>检查范围与用法</summary><p>保存工程，重建覆铜后再运行严格 DRC。切换图纸、修改走线后请重新读取。定位使用 EDA 数据坐标。几何提示需人工判断，不能代替电气检查。</p><p>扩展评分需在问答页配对，并按说明在本机准备 lceda-layout-skill。点击后将板上器件位号、坐标和网络等送往本机评分脚本。只有在对话页点击发送或生成原理图时才会提交输入给 Codex。</p></details>
+</main>
+<script src="./chat.js"></script>
+<script src="./board.js"></script>
+<script src="./review.js"></script>
+</body>
+</html>

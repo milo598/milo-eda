@@ -1,0 +1,72 @@
+{
+  "name": "milo-eda",
+  "uuid": "ecf4f3a835f84b4f93158a1692037eac",
+  "displayName": "Milo EDA",
+  "description": "用 Codex 辅助绘制原理图，在 PCB 上检查走线、定位问题并运行 DRC。",
+  "version": "0.4.0",
+  "publisher": "milo598",
+  "engines": {
+    "eda": ">=4.0.0"
+  },
+  "license": "UNLICENSED",
+  "categories": "Other",
+  "activationEvents": {
+    "onStartupFinished": true
+  },
+  "entry": "./dist/index",
+  "dependentExtensions": {},
+  "headerMenus": {
+    "home": [
+      {
+        "id": "milo-eda",
+        "title": "Milo EDA",
+        "menuItems": [
+          {
+            "id": "milo-eda-open",
+            "title": "打开设计助手",
+            "registerFn": "openMilo"
+          }
+        ]
+      }
+    ],
+    "blank": [
+      {
+        "id": "milo-eda",
+        "title": "Milo EDA",
+        "menuItems": [
+          {
+            "id": "milo-eda-open",
+            "title": "打开设计助手",
+            "registerFn": "openMilo"
+          }
+        ]
+      }
+    ],
+    "sch": [
+      {
+        "id": "milo-eda",
+        "title": "Milo EDA",
+        "menuItems": [
+          {
+            "id": "milo-eda-open",
+            "title": "打开设计助手",
+            "registerFn": "openMilo"
+          }
+        ]
+      }
+    ],
+    "pcb": [
+      {
+        "id": "milo-eda",
+        "title": "Milo EDA",
+        "menuItems": [
+          {
+            "id": "milo-eda-open",
+            "title": "打开设计助手",
+            "registerFn": "openMilo"
+          }
+        ]
+      }
+    ]
+  }
+}

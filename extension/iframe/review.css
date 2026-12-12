@@ -1,0 +1,35 @@
+[hidden]{display:none!important}
+:root{--accent:#126151;--blue:#e3f5ed;--bg:#f6f8fa;--muted:#516474}
+@media(prefers-color-scheme:dark){:root{--bg:#142128;--accent:#13745e;--blue:#21443e;--muted:#b4c4ce}}
+body{grid-template-rows:auto minmax(0,1fr);padding:0;gap:0}
+nav,nav b,.act,article{display:flex;align-items:center;gap:8px}
+nav{padding:12px 15px;border-bottom:1px solid var(--line);background:var(--card)}
+nav b{font-size:16px;margin-right:auto;line-height:1.2}
+nav i{display:grid;place-items:center;background:var(--accent);color:white;font:900 17px Arial;border-radius:7px;width:29px;height:29px}
+nav button{border:0;color:var(--muted);font-weight:600}
+nav button[aria-pressed=true]{background:var(--blue);color:var(--ink)}
+main{padding:15px;min-width:0;min-height:0;overflow:auto}
+#design{display:grid;grid-template-rows:auto minmax(85px,1fr) auto;gap:12px}
+.actions,.tool-row,.act{flex-wrap:wrap}
+.actions label{min-width:110px}
+#review p,#review small,details, .summary{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+#review p{margin:8px 0 12px}
+#boardTitle{overflow-wrap:anywhere;font-size:17px}
+button:hover:enabled{filter:brightness(.94)}
+button:focus-visible,select:focus-visible{outline:2px solid #009f87;outline-offset:2px}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;padding:12px 4px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+.counts div{text-align:center;border-right:1px solid var(--line)}
+.counts div:last-child{border:0}
+.counts b{font-size:21px;font-variant-numeric:tabular-nums}
+#review small{display:block}
+.summary{display:flex;flex-wrap:wrap;gap:5px 16px;margin:10px 0 16px}
+.summary b{color:var(--ink)}
+select{padding:5px 9px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--card);font:inherit}
+#issues{margin:6px 0 12px}
+article{padding:10px 0;border-bottom:1px solid var(--line);justify-content:space-between;overflow-wrap:anywhere}
+article small{margin-top:2px;font-variant-numeric:tabular-nums}
+details{margin-top:15px;padding:10px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer}
+#guide .act{margin:10px 0}
+#guideText{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 inherit;font-family:inherit;max-height:225px;overflow:auto;color:var(--ink);padding:10px;background:var(--card)}
+@media(max-width:410px){nav{gap:3px;padding:9px 8px}nav button{padding:7px;font-size:13px}nav b{font-size:14px}nav i{display:none}main{padding:11px}}
